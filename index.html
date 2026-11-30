@@ -47,6 +47,20 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .kicker{display:inline-block;font-size:13px;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:7px 16px;margin-bottom:28px;}
 h1{font-size:clamp(46px,9vw,116px);font-weight:600;letter-spacing:-.045em;line-height:.98;max-width:13ch;margin:0 auto 26px;}
 .hero h1 em{font-style:normal;color:var(--acct);}
+/* circuit background */
+.hero{position:relative;}
+.hero .wrap{position:relative;z-index:1;}
+.scope{position:relative;z-index:1;}
+.bg{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,transparent 22%,#000 80%);mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,transparent 22%,#000 80%);}
+.bg svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--acc);stroke-width:1.5;stroke-linejoin:round;}
+.bg .t{opacity:.22;}
+.bg .p{stroke-width:2.5;stroke-linecap:round;stroke-dasharray:70 1500;animation:run 8s linear infinite;filter:drop-shadow(0 0 4px var(--acc));}
+.bg .n{fill:var(--bg);stroke-width:1.5;animation:pulse 3.2s ease-in-out infinite;}
+.bg .sw{position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--acc) 16%,transparent) 50%,transparent 65%);background-size:250% 100%;animation:sweep 10s ease-in-out infinite;}
+@keyframes run{from{stroke-dashoffset:1570;}to{stroke-dashoffset:0;}}
+@keyframes pulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+@keyframes sweep{from{background-position:130% 0;}to{background-position:-30% 0;}}
+@media(prefers-reduced-motion:reduce){.bg .p,.bg .n,.bg .sw{animation:none;}.bg .p{display:none;}.bg .sw{display:none;}}
 .sub{font-size:clamp(17px,2vw,21px);color:var(--mut);max-width:44ch;margin:0 auto 34px;}
 .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:26px;}
 .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;font-size:14px;color:var(--mut);margin-bottom:56px;}
@@ -136,7 +150,9 @@ footer .btn-line{color:var(--panfg);border-color:var(--panline);}footer .btn-lin
 <button class="menu" id="menu" aria-expanded="false">Menu</button>
 </div></nav>
 
-<header class="hero" id="top"><div class="wrap">
+<header class="hero" id="top">
+<div class="bg" aria-hidden="true"><div class="sw"></div><svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice"><defs><path id="a" d="M0,120 H220 L260,160 H480 L520,120 H700"/><path id="b" d="M1200,90 H980 L940,130 H760 L720,90 H600"/><path id="c" d="M0,330 H140 L180,370 H360 V470 H520"/><path id="d" d="M1200,360 H1040 L1000,400 H860 V500 H700"/><path id="e" d="M0,520 H300 L340,480 H420"/><path id="f" d="M1200,520 H900 L860,560 H780"/></defs><use href="#a" class="t"/><use href="#a" class="p" style="animation-delay:-0s"/><use href="#b" class="t"/><use href="#b" class="p" style="animation-delay:-1.5s"/><use href="#c" class="t"/><use href="#c" class="p" style="animation-delay:-3s"/><use href="#d" class="t"/><use href="#d" class="p" style="animation-delay:-4.5s"/><use href="#e" class="t"/><use href="#e" class="p" style="animation-delay:-6s"/><use href="#f" class="t"/><use href="#f" class="p" style="animation-delay:-2.2s"/><circle class="n" cx="700" cy="120" r="5" style="animation-delay:-0.0s"/><circle class="n" cx="600" cy="90" r="5" style="animation-delay:-0.7s"/><circle class="n" cx="520" cy="470" r="5" style="animation-delay:-1.4s"/><circle class="n" cx="700" cy="500" r="5" style="animation-delay:-2.0999999999999996s"/><circle class="n" cx="420" cy="480" r="5" style="animation-delay:-2.8s"/><circle class="n" cx="780" cy="560" r="5" style="animation-delay:-3.5s"/></svg></div>
+<div class="wrap">
 <span class="kicker">VLSI Intern @ IndusIP Labs · M.Tech VLSI &amp; Embedded Systems</span>
 <h1>Building silicon, from <em>RTL to GDSII.</em></h1>
 <p class="sub">I'm Ann Mary Roy — RTL design, FPGA, ASIC flow, RISC-V, verification &amp; DFT, and custom IC design.</p>
