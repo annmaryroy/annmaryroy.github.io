@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FPGA-Based Quantum Circuit Control with QubiC — Ann Mary Roy</title>
+<meta name="description" content="Research internship at NIT Calicut studying the open-source QubiC framework from Lawrence Berkeley National Laboratory: pulse-level programming, RFSoC hardware flow, calibration and emulator-based verification.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="project.css">
+</head>
+<body>
+<nav><div class="wrap">
+<a href="index.html" class="logo">AMR<span>://</span>vlsi</a>
+<ul class="navlinks">
+<li><a href="#why">Why QubiC</a></li><li><a href="#stack">Software stack</a></li><li><a href="#pulses">Pulse programming</a></li><li><a href="#hardware">Hardware flow</a></li><li><a href="#calibration">Calibration</a></li><li><a href="#emulator">Emulator</a></li><li><a href="#outcome">Outcome</a></li>
+</ul>
+<a class="back" href="index.html#experience">← Back to portfolio</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<span class="tag">Research internship · NIT Calicut · May–Jul 2026</span>
+<h1>FPGA-Based Quantum Circuit Control, Calibration and Emulation Using QubiC</h1>
+<p class="lede">A two-month study of QubiC, the open-source FPGA control and measurement system for superconducting quantum processors from Lawrence Berkeley National Laboratory. I worked through its software stack, pulse-level programming, RFSoC hardware flow, calibration experiments and clock-accurate emulator.</p>
+<div class="meta">
+<div><b>Host</b>Dept. of ECE, NIT Calicut</div>
+<div><b>Guide</b>Dr. Nikhil Kumar C S, Asst. Professor</div>
+<div><b>Duration</b>6 May – 3 July 2026</div>
+<div><b>Programme</b>M.Tech VLSI &amp; Embedded Systems, CUSAT</div>
+</div>
+<div class="stats">
+<div class="stat"><b>10</b><span>chapters from fundamentals to emulator verification</span></div>
+<div class="stat"><b>12</b><span>calibration and characterisation experiments studied</span></div>
+<div class="stat"><b>140 pp</b><span>internship report</span></div>
+</div>
+</div></header>
+
+<section id="why"><div class="wrap">
+<div class="sec-head"><h2>Why QubiC</h2><div class="sec-line"></div></div>
+<p>A superconducting quantum processor is only as useful as the classical electronics around it. Something has to generate precisely timed microwave pulses, acquire and process the qubit's readout signal, calibrate the qubits, and react to results in real time. QubiC does this on an FPGA platform, which makes it a hardware–software co-design problem as much as a quantum one.</p>
+<div class="grid">
+<div class="card"><div class="k">Control</div><h4>Pulse generation</h4><p>DACs drive the qubits with timed microwave pulses scheduled by the compiler and executed deterministically by the FPGA.</p></div>
+<div class="card"><div class="k">Measure</div><h4>Readout and processing</h4><p>ADCs capture the readout signal, and the FPGA does IQ processing and state classification.</p></div>
+<div class="card"><div class="k">React</div><h4>Real-time feedback</h4><p>QubiC 2.0 supports mid-circuit measurement and conditional branching.</p></div>
+<div class="card"><div class="k">Tune</div><h4>Calibration</h4><p>Automated experiments find qubit frequencies, pulse amplitudes and gate parameters.</p></div>
+</div>
+<div class="note"><b>Scope.</b> I did not have RFSoC hardware or a quantum processor. The work was executing and analysing the official QubiC tutorial notebooks and the emulator, so hardware execution and experimental validation were not part of it.</div>
+</div></section>
+
+<section id="stack"><div class="wrap">
+<div class="sec-head"><h2>Software stack</h2><div class="sec-line"></div></div>
+<p>The stack separates what the user writes from what the hardware runs. A Python or OpenQASM program is compiled into pulse-level instructions using calibration data and hardware configuration, assembled into a hardware-compatible format, and sent to the FPGA over RPC. Results come back to the host for analysis.</p>
+<div class="flow"><span>Python / OpenQASM</span><i>→</i><span>Compiler</span><i>→</i><span>Assembler</span><i>→</i><span>RPC client</span><i>→</i><span>RPC server</span><i>→</i><span class="end">FPGA / RFSoC</span><i>→</i><span>Measurement results</span></div>
+<ul>
+<li><b>Environment and setup:</b> installing the QubiC packages and running the tutorial notebooks.</li>
+<li><b>RPC communication:</b> how the host talks to the FPGA server, which keeps software development independent of the hardware implementation.</li>
+</ul>
+</div></section>
+
+<section id="pulses"><div class="wrap">
+<div class="sec-head"><h2>Pulse-level programming</h2><div class="sec-line"></div></div>
+<p>Instead of abstract gates, programs describe pulses on named channels, such as a qubit drive or a readout channel, with explicit timing. I worked through three tutorials.</p>
+<div class="tw"><table>
+<tr><th>Tutorial</th><th>What it covers</th></tr>
+<tr><td>Simple pulse + readout</td><td>A single drive pulse followed by a measurement, end to end through the compiler</td></tr>
+<tr><td>Multiple qubits + gates</td><td>Scheduling gates across several qubits with correct timing</td></tr>
+<tr><td>Efficient parameter sweeps</td><td>Sweeping pulse parameters without recompiling each point, which matters for calibration</td></tr>
+</table></div>
+</div></section>
+
+<section id="hardware"><div class="wrap">
+<div class="sec-head"><h2>Hardware execution flow</h2><div class="sec-line"></div></div>
+<p>The QubiC 2.0 platform uses a Xilinx ZCU216 RFSoC with a custom analog front-end. Before a run the notebook loads FPGA, channel and qubit configuration files that define hardware resources, communication channels, pulse parameters and qubit characteristics, so compiled instructions match the hardware.</p>
+<figure class="fig photo sm"><img src="images/qubic-hardware.jpg" alt="QubiC 2.0 hardware platform on a Xilinx ZCU216 RFSoC with custom analog front-end" loading="lazy"><figcaption>QubiC 2.0 control hardware: Xilinx ZCU216 RFSoC with a custom analog front-end (from the QubiC documentation; I studied this flow without access to the board).</figcaption></figure>
+<div class="flow"><span>Quantum circuit</span><i>→</i><span>Compiler</span><i>→</i><span>Assembler</span><i>→</i><span>Machine code</span><i>→</i><span>Circuit runner client</span><i>→</i><span class="end">FPGA</span></div>
+<div class="flow"><span>Pulse generation</span><i>→</i><span>Readout acquisition</span><i>→</i><span>IQ processing</span><i>→</i><span>State classification</span><i>→</i><span class="end">Fast feedback</span></div>
+<h3>Data acquisition and advanced control</h3>
+<ul>
+<li><b>ADC data:</b> acquiring raw readout data and a continuous-wave (CW/DC) tutorial.</li>
+<li><b>Advanced features:</b> including mid-circuit measurement with conditional branching, where later operations depend on an earlier measurement result.</li>
+</ul>
+</div></section>
+
+<section id="calibration"><div class="wrap">
+<div class="sec-head"><h2>Calibration and characterisation</h2><div class="sec-line"></div></div>
+<p>Calibration is how a control system finds the parameters that make gates work. I studied the sequence of experiments from locating the resonator to benchmarking two-qubit gates.</p>
+<div class="tw"><table>
+<tr><th>Stage</th><th>Experiments</th></tr>
+<tr><td>Find the device</td><td>One-tone spectroscopy, punchout measurement, chevron experiment</td></tr>
+<tr><td>Tune single-qubit gates</td><td>Rabi calibration, Ramsey experiment, DRAG pulse optimisation, readout optimisation</td></tr>
+<tr><td>Benchmark single-qubit</td><td>Single-qubit randomized benchmarking</td></tr>
+<tr><td>Two-qubit gates</td><td>Cross-resonance calibration, full XY characterisation, CNOT characterisation, two-qubit randomized benchmarking</td></tr>
+</table></div>
+</div></section>
+
+<section id="emulator"><div class="wrap">
+<div class="sec-head"><h2>Emulator-based verification</h2><div class="sec-line"></div></div>
+<p>The QubiC emulator models FPGA execution without hardware: waveform generation, DAC and ADC behaviour, digital control signals and measurement acquisition. Since I had no RFSoC board, this was my way to see a pulse program actually execute.</p>
+<div class="flow"><span>Python pulse program</span><i>→</i><span>Compiler</span><i>→</i><span>Compiled instructions</span><i>→</i><span class="end">Emulator</span><i>→</i><span>DAC / ADC output</span><i>→</i><span>Result verification</span></div>
+<p>I compiled and ran a pulse program, then inspected the simulated outputs on the qubit drive, readout, DAC, ADC and digital channels to check pulse scheduling and timing, for example the Gaussian-modulated RF drive pulse on the qubit drive channel. Verifying a pulse sequence in software before it reaches hardware is the same instinct as simulating RTL before synthesis.</p>
+<figure class="fig sm"><img src="images/qubic-drive-pulse.png" alt="Simulated qubit drive RF pulse Q0.qdrv from the QubiC emulator" loading="lazy"><figcaption>Emulator output: Gaussian-modulated RF drive pulse on the Q0.qdrv channel.</figcaption></figure>
+</div></section>
+
+<section id="outcome"><div class="wrap">
+<div class="sec-head"><h2>Outcome and next steps</h2><div class="sec-line"></div></div>
+<ul>
+<li>Understood the QubiC architecture and workflow from program to measurement result.</li>
+<li>Learned pulse-level programming and waveform generation, RFSoC data acquisition, and mid-circuit measurement with branching.</li>
+<li>Studied the automated calibration and characterisation procedures for superconducting qubits.</li>
+<li>Did emulator-based verification and waveform analysis.</li>
+</ul>
+<p><b>Limitations.</b> The work was limited to the official tutorial notebooks and emulator, with no physical RFSoC hardware or quantum processor, so there is no experimental validation.</p>
+<p><b>Next.</b> Run the studied pulse programs on RFSoC hardware, then look at scalable multi-qubit control, hardware-assisted optimisation, error correction and advanced pulse-level algorithms, and compare emulator results with real hardware.</p>
+<h3>Sources</h3>
+<p>Xu et al., QubiC (IEEE Trans. Quantum Eng., 2021); Xu et al., Automatic Qubit Characterization and Gate Optimization with QubiC (ACM TQC, 2022); Xu et al., QubiC 2.0 (arXiv:2309.10333, 2023); Rajagopala et al., Hardware-Assisted Parameterized Circuit Execution (arXiv:2409.03725).</p>
+<a class="btn" href="index.html#experience">← Back to portfolio</a>
+<a class="btn" href="noc-router.html">Related: NoC router project</a>
+</div></section>
+<footer><div class="wrap">© 2026 Ann Mary Roy</div></footer>
+</body>
+</html>

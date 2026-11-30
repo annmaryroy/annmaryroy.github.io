@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoC Router Evaluation, Synthesis &amp; UVM Verification — Ann Mary Roy</title>
+<meta name="description" content="M.Tech project with IndusIP Labs: selecting and verifying a reference NoC router for INoC through BookSim simulation, 15 nm / 45 nm synthesis and parameterised UVM verification.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="project.css">
+</head>
+<body>
+<nav><div class="wrap">
+<a href="index.html" class="logo">AMR<span>://</span>vlsi</a>
+<ul class="navlinks">
+<li><a href="#problem">Problem</a></li><li><a href="#method">Method</a></li><li><a href="#baseline">Baseline choice</a></li><li><a href="#network">Network results</a></li><li><a href="#synthesis">Synthesis</a></li><li><a href="#uvm">UVM</a></li><li><a href="#coverage">Coverage</a></li><li><a href="#next">Limits &amp; next</a></li>
+</ul>
+<a class="back" href="index.html#projects">← All projects</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<span class="tag">M.Tech project · IndusIP Labs · Nov 2026</span>
+<h1>NoC Router Evaluation, Synthesis and Module-Level UVM Verification</h1>
+<p class="lede">IndusIP Labs is building INoC, a network-on-chip. Before anyone optimises it, the team needs a reference router that is measured, synthesisable and verified. This project compared candidate routers by simulation and synthesis, picked one, and built a UVM environment to verify its routing logic.</p>
+<div class="meta">
+<div><b>Organisation</b>IndusIP Labs Pvt. Ltd, Kochi</div>
+<div><b>Industry guide</b>Dr. Anand Stephen, Director R&amp;D</div>
+<div><b>Institution</b>Dept. of Electronics, CUSAT</div>
+<div><b>Role</b>Simulation, synthesis, selection, UVM and coverage</div>
+</div>
+<div class="stats">
+<div class="stat"><b>8×8 mesh</b><span>64 routers simulated in BookSim-Unican</span></div>
+<div class="stat"><b>5 × 2</b><span>router configurations, 15 nm and 45 nm</span></div>
+<div class="stat"><b>33,017</b><span>routing decisions matched, zero mismatches</span></div>
+<div class="stat"><b>23 / 23</b><span>parameterised UVM runs passed</span></div>
+</div>
+</div></header>
+
+<section id="problem"><div class="wrap">
+<div class="sec-head"><h2>The problem</h2><div class="sec-line"></div></div>
+<p>A router's microarchitecture sets packet latency, throughput and silicon cost. A conventional input-queued (IQ) router buffers flits and forwards them one hop at a time. SMART lets a flit cross several routers in one cycle when a bypass path is granted, which helps at low load but adds setup control and can hurt under congestion.</p>
+<p>The project asked two questions: how do the candidate routers differ in latency, accepted traffic and synthesis cost, and does the Stanford router's routing logic produce the correct output port and resource class?</p>
+<h3>What I did</h3>
+<div class="grid">
+<div class="card"><div class="k">Study</div><h4>Router architectures</h4><p>IQ and VC routers, SMART and eight of its variants, OpenSMART and the Stanford router in its three flavours.</p></div>
+<div class="card"><div class="k">Simulate</div><h4>Cycle-accurate network runs</h4><p>BookSim-Unican with the BST bypass models: a 21-rate load sweep and a fixed-load variant comparison.</p></div>
+<div class="card"><div class="k">Synthesise</div><h4>Five routers, two libraries</h4><p>OpenSMART Bluespec converted to Verilog with BSC, then mapped with Design Compiler at 15 nm and 45 nm.</p></div>
+<div class="card"><div class="k">Verify</div><h4>UVM for the routing logic</h4><p>Reference model, scoreboard and topology-aware coverage for <code>rtr_routing_logic.v</code>.</p></div>
+</div>
+<div class="note"><b>Scope.</b> Simulation and synthesis use separate implementations, so no simulator-to-RTL equivalence is claimed. Verification covers the routing module only, not buffering, arbitration, credit flow control or complete-router behaviour.</div>
+<h3>Where it sits in the literature</h3>
+<p>BookSim 2.0 gives a flexible cycle-accurate simulator, SMART introduced multi-hop bypass, OpenSMART generates synthesisable SMART RTL (straight bypass segments only), and BST adds bypass models to BookSim. NoCFuzzer applies coverage-guided UVM to OpenPiton NoCs, but with a different router and routing policy. None of these checks the Stanford phased-DOR routing logic across mesh, torus and flattened butterfly, or links a verification effort to a performance and PPA-based choice of reference router. That combination is what this project adds.</p>
+</div></section>
+
+<section id="method"><div class="wrap">
+<div class="sec-head"><h2>Method</h2><div class="sec-line"></div></div>
+<figure class="fig "><img src="images/noc-workflow.png" alt="Workflow of the project: network simulation, single-router synthesis and module-level UVM verification" loading="lazy"><figcaption>Project workflow. Synthesis results select the Stanford VC router, which becomes the DUT for UVM verification.</figcaption></figure>
+<div class="tw"><table>
+<tr><th>Stage</th><th>Setup</th></tr>
+<tr><td>Network simulation</td><td>8×8 mesh, uniform random traffic, 5-flit packets, 2 VCs, seed 1, 10k-cycle periods with 3 warm-up and up to 10 periods</td></tr>
+<tr><td>Load sweep</td><td>IQ vs Classic SMART at 21 offered rates, 8 flits/VC, SMART max 2 hops</td></tr>
+<tr><td>Variant study</td><td>Eight SMART variants and IQ at 0.050 packets/node/cycle, 16 flits/VC, max 8 hops. Kept separate from the sweep because the buffer and hop settings differ</td></tr>
+<tr><td>Synthesis</td><td>Design Compiler U-2022.12-SP7, Nangate 15 nm OCL and 45 nm Open Cell Library, 10 ns target (100 MHz), 0.1 ns uncertainty, 0.5 ns I/O delays, pre-layout</td></tr>
+<tr><td>Verification</td><td>QuestaSim 2022.4, UVM 1.2, GTKWave; 18 configurations plus 5 repeated seeds</td></tr>
+</table></div>
+<p><b>Metrics.</b> Packet latency runs from packet creation to ejection and includes source-queue wait. Network latency runs from injection to ejection. Accepted rate is packets ejected per node per cycle. Reported critical path is the worst path at the 10 ns target, not f<sub>max</sub>.</p>
+</div></section>
+
+<section id="baseline"><div class="wrap">
+<div class="sec-head"><h2>Choosing the baseline</h2><div class="sec-line"></div></div>
+<p>The Stanford router comes in three RTL flavours: <code>vcr_top</code> (separate VC and switch allocation), <code>whr_top</code> (wormhole, no VC allocation) and <code>rtr_top</code> (combined allocation with an optional local fast path). The fast path is not SMART multi-router bypass.</p>
+<div class="tw"><table>
+<tr><th>45 nm configuration</th><th>VCs</th><th>RTL entry</th><th class="n">Mapped area</th></tr>
+<tr><td>OpenSMART SMART</td><td>Yes</td><td>BSV → Verilog</td><td class="n">81,739</td></tr>
+<tr><td>Stanford wormhole</td><td>No</td><td>Plain Verilog</td><td class="n">46,480</td></tr>
+<tr><td>Stanford combined</td><td>Yes</td><td>Plain Verilog</td><td class="n">49,179</td></tr>
+<tr class="hl"><td>Stanford VC (selected)</td><td>Yes</td><td>Plain Verilog</td><td class="n">49,648</td></tr>
+</table></div>
+<h3>Why Stanford VC</h3>
+<ul>
+<li>It keeps virtual-channel flow control. Wormhole was smaller and faster in both libraries, but has no VCs.</li>
+<li>It beat OpenSMART SMART on area, reported path and estimated power in both libraries.</li>
+<li>Its routing module is parameterised for mesh, torus and flattened butterfly, so it can be verified on its own, one stage at a time.</li>
+<li>Combined is about 1% smaller, but its fast path adds cases to verify. SMART is a later optimisation, not the baseline: it cuts low-load latency but costs 5–7% area and accepts less traffic at overload.</li>
+</ul>
+</div></section>
+
+<section id="network"><div class="wrap">
+<div class="sec-head"><h2>Network simulation results</h2><div class="sec-line"></div></div>
+<h3 style="margin-top:0">IQ vs Classic SMART across 21 offered rates</h3>
+<div class="tw"><table>
+<tr><th>Offered load</th><th class="n">IQ packet latency (cycles)</th><th class="n">SMART packet latency (cycles)</th></tr>
+<tr><td>0.001</td><td class="n">31.30</td><td class="n">17.28</td></tr>
+<tr><td>0.050</td><td class="n">38.50</td><td class="n">26.30</td></tr>
+<tr><td>0.060</td><td class="n">42.98</td><td class="n">34.14</td></tr>
+<tr><td>0.070</td><td class="n">60.76</td><td class="n">727.30</td></tr>
+<tr><td>0.080</td><td class="n">1117.26</td><td class="n">1665.88</td></tr>
+</table></div>
+<ul>
+<li>Classic SMART had lower packet latency at every sampled rate up to 0.060: <b>−44.8% at 0.001</b> and <b>−31.7% at 0.050</b>.</li>
+<li>Under overload SMART accepted about <b>0.068</b> packets/node/cycle against about <b>0.074</b> for IQ.</li>
+<li>From 0.080 upward SMART's network latency was lower but its packet latency higher. The extra delay built up before injection, and I did not isolate why.</li>
+</ul>
+<figure class="fig "><img src="images/noc-latency-graph.png" alt="Average packet latency and accepted packet rate versus offered rate for IQ and Classic SMART" loading="lazy"><figcaption>Packet latency and accepted rate, IQ vs Classic SMART, 8×8 mesh, uniform random traffic (log axes).</figcaption></figure>
+<h3>Eight SMART variants at 0.050 (packet latency, cycles)</h3>
+<div class="bars">
+<div class="bar best"><span>NEBB-VCT</span><span class="t"><i style="width:56.9%"></i></span><span>21.93</span></div>
+<div class="bar"><span>NEBB-VCT-LA</span><span class="t"><i style="width:58.2%"></i></span><span>22.42</span></div>
+<div class="bar"><span>VCT-LA-Bubble</span><span class="t"><i style="width:58.3%"></i></span><span>22.42</span></div>
+<div class="bar"><span>VCT-OPT-Bubble</span><span class="t"><i style="width:64.6%"></i></span><span>24.85</span></div>
+<div class="bar"><span>NEBB-VCT-OPT</span><span class="t"><i style="width:64.6%"></i></span><span>24.85</span></div>
+<div class="bar"><span>NEBB-WH</span><span class="t"><i style="width:66.8%"></i></span><span>25.69</span></div>
+<div class="bar"><span>NEBB-WH-FBFCL</span><span class="t"><i style="width:67.7%"></i></span><span>26.04</span></div>
+<div class="bar ref"><span>Classic SMART</span><span class="t"><i style="width:68.8%"></i></span><span>26.47</span></div>
+<div class="bar ref"><span>IQ</span><span class="t"><i style="width:100%"></i></span><span>38.47</span></div>
+</div>
+<p>NEBB-VCT is <b>43.0% below IQ</b> and <b>17.2% below Classic SMART</b>, and all five VCT variants recorded zero fragmentation. The number of SMART hops alone did not predict latency. The 0.0053-cycle gap between the two NEBB-VCT-OPT variants is too small to call significant with one seed.</p>
+</div></section>
+
+<section id="synthesis"><div class="wrap">
+<div class="sec-head"><h2>Synthesis results</h2><div class="sec-line"></div></div>
+<div class="two">
+<div>
+<h3 style="margin-top:0">15 nm library</h3>
+<div class="tw"><table>
+<tr><th>Router</th><th class="n">Area</th><th class="n">Path (ps)</th><th class="n">Levels</th><th class="n">mW</th></tr>
+<tr><td>OpenSMART IQ</td><td class="n">21,556</td><td class="n">979.53</td><td class="n">122</td><td class="n">2.535</td></tr>
+<tr><td>OpenSMART SMART</td><td class="n">22,711</td><td class="n">1117.46</td><td class="n">85</td><td class="n">2.641</td></tr>
+<tr class="hl"><td>Stanford VC</td><td class="n">14,256</td><td class="n">89.81</td><td class="n">13</td><td class="n">1.884</td></tr>
+<tr><td>Stanford wormhole</td><td class="n">13,408</td><td class="n">64.18</td><td class="n">12</td><td class="n">1.793</td></tr>
+<tr><td>Stanford combined</td><td class="n">14,136</td><td class="n">111.49</td><td class="n">18</td><td class="n">1.867</td></tr>
+</table></div>
+</div>
+<div>
+<h3 style="margin-top:0">45 nm library</h3>
+<div class="tw"><table>
+<tr><th>Router</th><th class="n">Area</th><th class="n">Path (ns)</th><th class="n">Levels</th><th class="n">mW</th></tr>
+<tr><td>OpenSMART IQ</td><td class="n">76,423</td><td class="n">9.17</td><td class="n">124</td><td class="n">6.083</td></tr>
+<tr><td>OpenSMART SMART</td><td class="n">81,739</td><td class="n">9.10</td><td class="n">126</td><td class="n">6.203</td></tr>
+<tr class="hl"><td>Stanford VC</td><td class="n">49,648</td><td class="n">2.26</td><td class="n">26</td><td class="n">3.858</td></tr>
+<tr><td>Stanford wormhole</td><td class="n">46,480</td><td class="n">1.93</td><td class="n">21</td><td class="n">3.697</td></tr>
+<tr><td>Stanford combined</td><td class="n">49,179</td><td class="n">2.09</td><td class="n">29</td><td class="n">3.813</td></tr>
+</table></div>
+</div>
+</div>
+<ul>
+<li>Turning SMART on in OpenSMART added <b>5.36% area and 4.16% power at 15 nm</b>, and <b>6.96% area and 1.98% power at 45 nm</b>.</li>
+<li>At 15 nm SMART cut logic depth from 122 to 85 levels (−30.3%) yet the reported path grew from 979.53 to 1,117.46 ps, because the worst paths end at different points. Depth alone is not a timing predictor.</li>
+<li>Stanford VC versus OpenSMART SMART: <b>−37.2% area, −92.0% path, −28.7% power</b> at 15 nm and <b>−39.3%, −75.2%, −37.8%</b> at 45 nm.</li>
+</ul>
+<div class="note"><b>How far to trust these.</b> All runs had zero setup-violating paths at 10 ns but kept hold violations, and OpenSMART SMART also had one max-capacitance violation at 45 nm, so timing closure is not established. Area is in library units, power depends on low-effort switching-activity assumptions, and the OpenSMART and Stanford designs differ in flit width, queue partitioning and allocation. Treat the comparison as indicative of these implementations, not of the architectures in isolation.</div>
+</div></section>
+
+<section id="uvm"><div class="wrap">
+<div class="sec-head"><h2>UVM verification of the routing logic</h2><div class="sec-line"></div></div>
+<p>The DUT, <code>rtr_routing_logic.v</code>, is combinational. From the router address, one-hot message-class and resource-class selects and the destination information, it produces two one-hot vectors: <code>route_op</code> (the network or local port, or all zero) and <code>route_orc</code> (the outgoing resource class). Four decisions can result: network forwarding, local ejection at the final class, a one-class advance with forwarding, and a one-class advance with a zero route.</p>
+<h3>Routing rules the reference model encodes</h3>
+<ul>
+<li><b>Class advance:</b> r′ = r + 1 when the current coordinate equals waypoint w<sub>r</sub> and r &lt; R−1.</li>
+<li><b>Dimension order:</b> 0 ascending, 1 descending, 2 even message classes ascending and odd descending.</li>
+<li><b>Torus tie:</b> when both ring directions are equal, an even source coordinate goes positive and an odd one goes negative.</li>
+<li><b>Flattened butterfly:</b> take the direct link to the target using coordinate order with the current coordinate omitted.</li>
+</ul>
+<h3>How the testbench grew</h3>
+<p>The first version was a fixed 4×4 mesh with 500 constrained-random transactions: 500 of 500 passed, but the stimulus was random-only, the fields were two-state, and the 100% coverage it reported had no zero-route goal. I then made the environment parameterised. A script, <code>gen_config.py</code>, validates a configuration and generates <code>config.json</code> and <code>rtr_cfg_pkg.sv</code>, which supply dimensions, connectivity, dimension order, class counts, endpoint count and derived widths. Four-state snapshots keep X/Z values, and serial numbers support ordering checks.</p>
+<figure class="fig sm"><img src="images/noc-uvm-testbench.png" alt="Parameterised UVM testbench architecture around rtr_routing_logic.v" loading="lazy"><figcaption>Parameterised UVM testbench: sequences, active agent, reference model, scoreboard and coverage around the combinational DUT.</figcaption></figure>
+<ul>
+<li><b>Directed:</b> boundaries, dimension priority, ejection, ties and one-class advances.</li>
+<li><b>Constrained random:</b> 1,000 transactions per run, biased toward local waypoints and final ejection.</li>
+<li><b>Exhaustive within dimension:</b> every ordered source/target pair in each dimension, with the other dimensions held local. Not a full Cartesian sweep.</li>
+<li><b>Scoreboard:</b> exact two-vector match, legal encodings only, X/Z rejected. A run completes only when generated = driven = observed = checked, with a watchdog and no UVM error or fatal.</li>
+</ul>
+<h3>Regression</h3>
+<div class="tw"><table>
+<tr><th>Axis</th><th>Values</th></tr>
+<tr><td>Topology</td><td>Mesh, torus (even and odd rings), flattened butterfly</td></tr>
+<tr><td>Size</td><td>2×2, 3×5, 4×4, 4×5, 5×5</td></tr>
+<tr><td>Dimension order</td><td>Ascending, descending, by-class</td></tr>
+<tr><td>Classes / endpoints</td><td>MC 1–3, RC 1–4, 1 or 3 local endpoints</td></tr>
+</table></div>
+<p>18 parameter configurations plus 5 random seeds make 23 executions. Check counts range from 1,000 (seeded runs) to 2,329 (flattened butterfly 3×5).</p>
+<div class="stats" style="margin-top:0">
+<div class="stat"><b>33,017</b><span>exact route_op / route_orc matches</span></div>
+<div class="stat"><b>0</b><span>scoreboard or UVM errors</span></div>
+<div class="stat"><b>19,449 · 9,878 · 3,690</b><span>forwarding · ejection · zero route</span></div>
+</div>
+<p style="margin-top:14px"><b>Example, R04 torus 4×4.</b> Transactions T24 to T27 check the tie rule in the waveform: an odd source (1→3) goes negative, an even source (2→0) goes positive, and each advance step moves the resource class from 10 to 01. Expected and DUT vectors agreed on all four, and the run finished at 1,438 of 1,438.</p>
+</div></section>
+
+<section id="coverage"><div class="wrap">
+<div class="sec-head"><h2>Coverage</h2><div class="sec-line"></div></div>
+<h3 style="margin-top:0">Functional</h3>
+<p>Six common covergroups track message and resource classes, network ports and directions, final-class outcomes, non-final outcomes, phase changes and local ejections. Torus tie groups and flattened-butterfly neighbour crosses are created only where they are legal, so impossible bins never count against the result. All 23 runs reached 100% of applicable functional goals.</p>
+<div class="tw"><table>
+<tr><th>Run</th><th>Topology</th><th class="n">Applicable groups</th><th class="n">Bins hit</th></tr>
+<tr><td>R01</td><td>Mesh 4×4</td><td class="n">6</td><td class="n">55 / 55</td></tr>
+<tr><td>R04</td><td>Torus 4×4</td><td class="n">10</td><td class="n">87 / 87</td></tr>
+<tr><td>R08</td><td>Flattened butterfly 3×5</td><td class="n">8</td><td class="n">97 / 97</td></tr>
+<tr><td>R18</td><td>Torus 5×5, odd ring</td><td class="n">7</td><td class="n">63 / 63</td></tr>
+</table></div>
+<h3>RTL code coverage, raw vs reviewed (R08)</h3>
+<div class="tw"><table>
+<tr><th>Metric</th><th class="n">Raw</th><th class="n">Reviewed</th></tr>
+<tr><td>Branch</td><td class="n">22 / 25</td><td class="n">22 / 22</td></tr>
+<tr><td>Expression</td><td class="n">88 / 88</td><td class="n">88 / 88</td></tr>
+<tr><td>Statement</td><td class="n">73 / 110</td><td class="n">73 / 73</td></tr>
+<tr><td>Toggle</td><td class="n">634 / 684</td><td class="n">634 / 634</td></tr>
+<tr><td>Condition</td><td class="n">0 / 3</td><td class="n">N/A</td></tr>
+</table></div>
+<p>I reviewed every uncovered item against the RTL and excluded only those that cannot run in a legal configuration: elaboration-time constants, <code>clogb</code> and unused helper functions, selector defaults outside the one-hot input contract, invalid message-class selectors, and an invalid local-node code in the three-endpoint run. The covered counts did not change. Only the denominators shrank, and per-run results are reported without merging. So the claim is 100% of retained reviewed items in every run, not blanket completeness.</p>
+</div></section>
+
+<section id="next"><div class="wrap">
+<div class="sec-head"><h2>Limits and next steps</h2><div class="sec-line"></div></div>
+<div class="grid">
+<div class="card"><div class="k">Objectives</div><h4>All five met within stated scope</h4><p>Architecture study, network evaluation, synthesis and baseline selection, module-level UVM, and coverage assessment each have recorded evidence.</p></div>
+<div class="card"><div class="k">Limits</div><h4>Single seed, one workload</h4><p>One seed and uniform random traffic on one network size. No saturation-throughput claim, and no multi-seed error bars.</p></div>
+<div class="card"><div class="k">Limits</div><h4>Pre-layout only</h4><p>Hold violations remain, so timing closure is not established. Verification covers legal inputs to the routing module only.</p></div>
+</div>
+<h3>Where INoC goes next</h3>
+<ul>
+<li><b>Physical implementation:</b> sweep clock targets, then placement, CTS and routing; fix hold and capacitance violations; post-route STA and activity-based power.</li>
+<li><b>Allocator and flow-control verification:</b> VC and switch allocators, buffers and credits, with assertions for grant exclusivity, credit bounds and overflow or underflow.</li>
+<li><b>Complete-router verification:</b> packet-level drivers, monitors and a scoreboard for ordering, integrity, loss and duplication under simultaneous requests and stalls.</li>
+<li><b>Small INoC networks:</b> a 2×2 then 2×4 mesh with end-to-end delivery checks under uniform and hotspot traffic.</li>
+<li><b>One targeted optimisation:</b> for example buffer-depth tuning or selective pipelining, measured against this baseline and re-verified.</li>
+</ul>
+<h3>Tools and sources</h3>
+<p>BookSim-Unican / BST, Bluespec compiler, Synopsys Design Compiler, QuestaSim 2022.4, UVM 1.2, GTKWave. Key references: Becker (Stanford, 2012), Krishna et al. (SMART, IEEE Micro 2014), Kwon &amp; Krishna (OpenSMART, ISPASS 2017), Pérez et al. (BST, ISPASS 2020), Jiang et al. (BookSim 2.0, ISPASS 2013), Ma et al. (NoCFuzzer, IEEE TCAD 2025).</p>
+<a class="btn" href="index.html#projects">← Back to projects</a>
+<a class="btn" href="qubic.html">Related: QubiC internship at NIT Calicut</a>
+</div></section>
+<footer><div class="wrap">© 2026 Ann Mary Roy</div></footer>
+</body>
+</html>
